@@ -5,7 +5,7 @@ pool:
   vmImage: 'ubuntu-latest'
 
 variables:
-  AWS_REGION: 'cn-northwest-1'
+  AWS_DEFAULT_REGION: 'cn-northwest-1'
 
 stages:
 - stage: Plan
@@ -19,22 +19,30 @@ stages:
       inputs:
         terraformVersion: 'latest'
     
-    - task: AWSShellScript@1
+    - task: Bash@3
+      displayName: 'Configure AWS Credentials'
+      inputs:
+        targetType: 'inline'
+        script: |
+          echo "##vso[task.setvariable variable=AWS_ACCESS_KEY_ID]$(AWS_ACCESS_KEY_ID)"
+          echo "##vso[task.setvariable variable=AWS_SECRET_ACCESS_KEY]$(AWS_SECRET_ACCESS_KEY)"
+          echo "##vso[task.setvariable variable=AWS_DEFAULT_REGION]$(AWS_DEFAULT_REGION)"
+      env:
+        AWS_ACCESS_KEY_ID: $(AWS_ACCESS_KEY_ID)
+        AWS_SECRET_ACCESS_KEY: $(AWS_SECRET_ACCESS_KEY)
+    
+    - task: Bash@3
       displayName: 'Terraform Init'
       inputs:
-        awsCredentials: 'AWS-China-Connection'
-        regionName: '$(AWS_REGION)'
-        scriptType: 'inline'
-        inlineScript: |
+        targetType: 'inline'
+        script: |
           terraform init
     
-    - task: AWSShellScript@1
+    - task: Bash@3
       displayName: 'Terraform Plan'
       inputs:
-        awsCredentials: 'AWS-China-Connection'
-        regionName: '$(AWS_REGION)'
-        scriptType: 'inline'
-        inlineScript: |
+        targetType: 'inline'
+        script: |
           terraform plan -out=tfplan
     
     - task: PublishPipelineArtifact@1
@@ -66,12 +74,22 @@ stages:
             inputs:
               terraformVersion: 'latest'
           
-          - task: AWSShellScript@1
+          - task: Bash@3
+            displayName: 'Configure AWS Credentials'
+            inputs:
+              targetType: 'inline'
+              script: |
+                echo "##vso[task.setvariable variable=AWS_ACCESS_KEY_ID]$(AWS_ACCESS_KEY_ID)"
+                echo "##vso[task.setvariable variable=AWS_SECRET_ACCESS_KEY]$(AWS_SECRET_ACCESS_KEY)"
+                echo "##vso[task.setvariable variable=AWS_DEFAULT_REGION]$(AWS_DEFAULT_REGION)"
+            env:
+              AWS_ACCESS_KEY_ID: $(AWS_ACCESS_KEY_ID)
+              AWS_SECRET_ACCESS_KEY: $(AWS_SECRET_ACCESS_KEY)
+          
+          - task: Bash@3
             displayName: 'Terraform Apply'
             inputs:
-              awsCredentials: 'AWS-China-Connection'
-              regionName: '$(AWS_REGION)'
-              scriptType: 'inline'
-              inlineScript: |
+              targetType: 'inline'
+              script: |
                 terraform init
                 terraform apply -auto-approve tfplan
