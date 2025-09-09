@@ -9,7 +9,6 @@ terraform {
 
 provider "aws" {
   region  = "cn-northwest-1"
-  profile = "ychchen-china"
 }
 
 # 获取默认VPC
